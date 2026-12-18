@@ -60,7 +60,7 @@
   "homepage": "https://minahasajs.bintvn.com/guide/plugins/socketio",
   "peerDependencies": {
     "engine.io": "6.6.13",
-    "minahasa": "^0.0.12",
+    "minahasa": "^0.0.12 || 0.0.13",
     "socket.io": "4.8.4"
   },
   "devDependencies": {
