@@ -1,0 +1,24 @@
+{
+  "name": "minahasa-socket-io-example",
+  "version": "0.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "minahasa dev",
+    "build": "minahasa build",
+    "start": "minahasa start",
+    "typecheck": "tsc --noemit"
+  },
+  "keywords": [],
+  "author": "Bintan <hello@bintvn.com> (https://bintvn.com/)",
+  "type": "module",
+  "dependencies": {
+    "@minahasa.js/socket.io": "^0.0.0",
+    "engine.io": "^6.6.13",
+    "minahasa": "^0.0.12",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Socket.IO Client Tester</title>
+    <script src="https://cdn.socket.io/4.8.4/socket.io.min.js" crossorigin="anonymous"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      .container {
+        max-width: 780px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: calc(100vh - 40px);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+      input[type='text'],
+      select {
+        padding: 8px 12px;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 13px;
+      }
+      input[type='text'].grow {
+        flex: 1;
+        min-width: 220px;
+      }
+      input[type='text'].path {
+        width: 140px;
+      }
+      input[type='text'].event {
+        width: 130px;
+      }
+      input:disabled,
+      select:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      button {
+        padding: 8px 14px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button.secondary {
+        background: #334155;
+      }
+      button.danger {
+        background: #dc2626;
+        border-color: #b91c1c;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .status {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #334155;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+      .status.connected {
+        background: #14532d;
+        color: #86efac;
+      }
+      .status.connecting {
+        background: #713f12;
+        color: #fde047;
+      }
+      .status.error {
+        background: #7f1d1d;
+        color: #fca5a5;
+      }
+      #log {
+        flex: 1;
+        overflow-y: auto;
+        background: #020617;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .entry {
+        display: flex;
+        gap: 8px;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+      .time {
+        color: #64748b;
+        flex-shrink: 0;
+      }
+      .tag {
+        font-weight: bold;
+        flex-shrink: 0;
+        min-width: 44px;
+      }
+      .entry.in .tag {
+        color: #4ade80;
+      }
+      .entry.out .tag {
+        color: #60a5fa;
+      }
+      .entry.sys .tag {
+        color: #94a3b8;
+      }
+      .entry.err .tag {
+        color: #f87171;
+      }
+      .entry.sys .text {
+        color: #94a3b8;
+      }
+      .entry.err .text {
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row">
+        <input
+          id="serverUrl"
+          type="text"
+          class="grow"
+          value="http://localhost:3000"
+          placeholder="http://localhost:3000 atau http://localhost:3000/namespace"
+        />
+        <button id="connectBtn" type="button">Connect</button>
+        <button id="disconnectBtn" type="button" class="danger" disabled>Disconnect</button>
+        <span id="status" class="status">Disconnected</span>
+      </div>
+
+      <div class="row">
+        <label class="field" for="socketPath">
+          Path:
+          <input
+            id="socketPath"
+            type="text"
+            class="path"
+            value="/socket.io"
+            placeholder="/socket.io"
+          />
+        </label>
+        <label class="field" for="transportSelect">
+          Transport:
+          <select id="transportSelect">
+            <option value="polling,websocket">Default (polling + ws)</option>
+            <option value="websocket">WebSocket only</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="log"></div>
+
+      <form id="chatForm" class="row">
+        <input
+          id="eventName"
+          type="text"
+          class="event"
+          value="message"
+          placeholder="event"
+          title="Nama event untuk emit"
+        />
+        <input
+          id="messageInput"
+          type="text"
+          class="grow"
+          placeholder="Ketik pesan string lalu Enter..."
+          autocomplete="off"
+          disabled
+        />
+        <button id="sendBtn" type="submit" disabled>Send</button>
+        <button id="clearBtn" type="button" class="secondary">Clear</button>
+      </form>
+    </div>
+
+    <script>
+      const serverUrlInput = document.getElementById('serverUrl');
+      const socketPathInput = document.getElementById('socketPath');
+      const transportSelect = document.getElementById('transportSelect');
+      const connectBtn = document.getElementById('connectBtn');
+      const disconnectBtn = document.getElementById('disconnectBtn');
+      const statusEl = document.getElementById('status');
+      const logEl = document.getElementById('log');
+      const chatForm = document.getElementById('chatForm');
+      const eventNameInput = document.getElementById('eventName');
+      const messageInput = document.getElementById('messageInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      let socket = null;
+
+      function now() {
+        return new Date().toLocaleTimeString('en-GB', { hour12: false });
+      }
+
+      function appendLog(type, tag, text) {
+        const entry = document.createElement('div');
+        entry.className = `entry ${type}`;
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'time';
+        timeEl.textContent = `[${now()}]`;
+
+        const tagEl = document.createElement('span');
+        tagEl.className = 'tag';
+        tagEl.textContent = tag;
+
+        const textEl = document.createElement('span');
+        textEl.className = 'text';
+        textEl.textContent = text;
+
+        entry.append(timeEl, tagEl, textEl);
+        logEl.appendChild(entry);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function setState(state) {
+        statusEl.className = 'status';
+        if (state === 'connecting') {
+          statusEl.textContent = 'Connecting...';
+          statusEl.classList.add('connecting');
+          serverUrlInput.disabled = true;
+          socketPathInput.disabled = true;
+          transportSelect.disabled = true;
+          connectBtn.disabled = true;
+          disconnectBtn.disabled = false;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+        } else if (state === 'connected') {
+          statusEl.textContent = 'Connected';
+          statusEl.classList.add('connected');
+          serverUrlInput.disabled = true;
+          socketPathInput.disabled = true;
+          transportSelect.disabled = true;
+          connectBtn.disabled = true;
+          disconnectBtn.disabled = false;
+          messageInput.disabled = false;
+          sendBtn.disabled = false;
+          messageInput.focus();
+        } else if (state === 'error') {
+          statusEl.textContent = 'Error';
+          statusEl.classList.add('error');
+          serverUrlInput.disabled = false;
+          socketPathInput.disabled = false;
+          transportSelect.disabled = false;
+          connectBtn.disabled = false;
+          disconnectBtn.disabled = true;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+        } else {
+          statusEl.textContent = 'Disconnected';
+          serverUrlInput.disabled = false;
+          socketPathInput.disabled = false;
+          transportSelect.disabled = false;
+          connectBtn.disabled = false;
+          disconnectBtn.disabled = true;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+        }
+      }
+
+      function normalizePath(raw) {
+        let p = raw.trim() || '/socket.io';
+        if (!p.startsWith('/')) p = `/${p}`;
+        if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+        return p;
+      }
+
+      function formatArg(arg) {
+        if (typeof arg === 'string') return arg;
+        if (arg instanceof ArrayBuffer || ArrayBuffer.isView(arg)) {
+          return new TextDecoder().decode(arg);
+        }
+        try {
+          return JSON.stringify(arg);
+        } catch {
+          return String(arg);
+        }
+      }
+
+      function cleanupSocket(target = socket) {
+        if (!target) return;
+        target.removeAllListeners();
+        if (target.io) {
+          target.io.removeAllListeners();
+          if (target.io.engine) {
+            target.io.engine.removeAllListeners();
+          }
+        }
+        target.disconnect();
+        if (socket === target) socket = null;
+      }
+
+      function connect() {
+        const url = serverUrlInput.value.trim();
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(url);
+        } catch {
+          appendLog(
+            'err',
+            'ERR',
+            'URL tidak valid (contoh: http://localhost:3000 atau http://localhost:3000/chat).',
+          );
+          return;
+        }
+
+        if (!['http:', 'https:', 'ws:', 'wss:'].includes(parsedUrl.protocol)) {
+          appendLog('err', 'ERR', 'URL must be start with http://, https://, ws://, atau wss://');
+          return;
+        }
+
+        if (socket) return;
+
+        if (typeof window.io !== 'function') {
+          appendLog(
+            'err',
+            'ERR',
+            'socket.io.min.js dari CDN gagal dimuat. Pastikan koneksi internet aktif.',
+          );
+          setState('error');
+          return;
+        }
+
+        const path = normalizePath(socketPathInput.value);
+        socketPathInput.value = path;
+        const transports = transportSelect.value.split(',');
+
+        setState('connecting');
+        appendLog(
+          'sys',
+          'SYS',
+          `Menghubungkan ke ${url} (path: ${path}, transports: ${transports.join(', ')})...`,
+        );
+
+        const s = window.io(url, {
+          path,
+          transports,
+          reconnection: true,
+          reconnectionAttempts: 5,
+          timeout: 5000,
+        });
+        socket = s;
+
+        s.on('connect', () => {
+          if (socket !== s) return;
+          const transportName = s.io && s.io.engine ? s.io.engine.transport.name : 'unknown';
+          setState('connected');
+          appendLog('sys', 'SYS', `Terhubung (id: ${s.id}, transport: ${transportName})`);
+
+          if (s.io && s.io.engine && transportName !== 'websocket') {
+            s.io.engine.once('upgrade', (transport) => {
+              if (socket !== s) return;
+              appendLog('sys', 'SYS', `Transport upgrade ke: ${transport.name}`);
+            });
+          }
+        });
+
+        s.onAny((event, ...args) => {
+          if (socket !== s) return;
+          const body = args.length > 0 ? args.map(formatArg).join(' ') : '(tanpa data)';
+          appendLog('in', `IN:${event}`, body);
+        });
+
+        s.on('connect_error', (err) => {
+          if (socket !== s) return;
+          const detail = err.description ? ` (${err.description})` : '';
+          appendLog('err', 'ERR', `connect_error: ${err.message}${detail}`);
+          setState(s.active ? 'connecting' : 'error');
+        });
+
+        s.on('disconnect', (reason) => {
+          if (socket !== s) return;
+          appendLog('sys', 'SYS', `Terputus (reason: ${reason})`);
+          if (!s.active) {
+            cleanupSocket(s);
+            setState('disconnected');
+          } else {
+            setState('connecting');
+          }
+        });
+
+        s.io.on('reconnect_attempt', (attempt) => {
+          if (socket !== s) return;
+          appendLog('sys', 'SYS', `Mencoba reconnect (${attempt}/5)...`);
+        });
+
+        s.io.on('reconnect_failed', () => {
+          if (socket !== s) return;
+          appendLog('err', 'ERR', 'Reconnect gagal setelah 5 percobaan.');
+          cleanupSocket(s);
+          setState('error');
+        });
+      }
+
+      function disconnect() {
+        if (!socket) {
+          setState('disconnected');
+          appendLog('sys', 'SYS', 'Koneksi dibatalkan.');
+          return;
+        }
+
+        if (socket.connected) {
+          socket.disconnect();
+        } else {
+          cleanupSocket(socket);
+          setState('disconnected');
+          appendLog('sys', 'SYS', 'Koneksi dibatalkan.');
+        }
+      }
+
+      connectBtn.addEventListener('click', connect);
+      disconnectBtn.addEventListener('click', disconnect);
+
+      [serverUrlInput, socketPathInput].forEach((el) => {
+        el.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            connect();
+          }
+        });
+      });
+
+      chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!socket || !socket.connected) {
+          appendLog('err', 'ERR', 'Belum terhubung ke server.');
+          return;
+        }
+
+        const eventName = eventNameInput.value.trim() || 'message';
+        const msg = messageInput.value;
+        if (msg.length === 0) return;
+
+        socket.emit(eventName, msg);
+        appendLog('out', `OUT:${eventName}`, msg);
+        messageInput.value = '';
+        messageInput.focus();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        logEl.replaceChildren();
+      });
+    </script>
+  </body>
+</html>

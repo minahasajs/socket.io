@@ -1,0 +1,6 @@
+.env
+.env.*
+.minahasa
+*.tgz
+dist
+node_modules

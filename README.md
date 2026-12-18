@@ -1,0 +1,34 @@
+# @minahasa.js/socket.io
+
+Mount Socket.IO on a Minahasa virtual host or router. Requires Minahasa `^0.0.12` for the realtime adapter v1 API.
+
+[Documentation](https://minahasajs.bintvn.com/guide/plugins/socket.io) · [npm](https://www.npmjs.com/package/@minahasa.js/socket.io) · [Changelog](./CHANGELOG.md)
+
+[![npm version](https://img.shields.io/npm/v/@minahasa.js/socket.io.svg?style=flat-square)](https://www.npmjs.com/package/@minahasa.js/socket.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+
+Public APIs may change between `0.x` releases.
+
+```ts
+import { defineApp, VirtualHost } from 'minahasa';
+import { socketIO } from '@minahasa.js/socket.io';
+
+const host = new VirtualHost({ default: true });
+
+host.realtime(
+  '/live',
+  socketIO((io) => {
+    io.of('/chat').on('connection', (socket) => {
+      socket.on('chat:send', (text: unknown) => {
+        if (typeof text === 'string') socket.emit('chat:received', text);
+      });
+    });
+  }),
+);
+
+export default defineApp({ vhosts: { host } });
+```
+
+Use `io('http://localhost:3000/chat', { path: '/live' })` from `socket.io-client`. Each mount handles polling and WebSocket upgrades on its own transport path. Declare namespace event schemas to document message contracts and validate inputs explicitly in native handlers.
+
+See the [Minahasa realtime guide](https://minahasajs.bintvn.com/guide/realtime) for local setup, transport options, and AsyncAPI.
