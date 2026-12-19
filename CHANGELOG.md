@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Support Minahasa 0.0.14 while retaining the previous peer range. Update the minimal example for the separate CLI. Target plugin version: 0.0.2.
+
 ## [0.0.1] - 2026-12-19
 
 ### Changed
