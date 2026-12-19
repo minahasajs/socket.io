@@ -1,6 +1,6 @@
 {
   "name": "@minahasa.js/socket.io",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Socket.io plugin for Minahasa.js",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -52,12 +52,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/minahasajs/socketio.git"
+    "url": "git+https://github.com/minahasajs/socket.io.git"
   },
   "bugs": {
-    "url": "https://github.com/minahasajs/socketio/issues"
+    "url": "https://github.com/minahasajs/socket.io/issues"
   },
-  "homepage": "https://minahasajs.bintvn.com/guide/plugins/socketio",
+  "homepage": "https://minahasajs.bintvn.com/guide/plugins/socket.io",
   "peerDependencies": {
     "engine.io": "6.6.13",
     "minahasa": "^0.0.12 || 0.0.13",

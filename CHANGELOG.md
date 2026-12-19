@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-19
+
+### Changed
+
+- Add support for Minahasa 0.0.13 and retain support for core 0.0.12. The required transport peers remain `socket.io@4.8.4` and `engine.io@6.6.13`.
+
 ## [0.0.0] - 2026-12-18
 
 ### Added
