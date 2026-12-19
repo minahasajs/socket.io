@@ -1,6 +1,6 @@
 {
   "name": "@minahasa.js/socket.io",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Socket.io plugin for Minahasa.js",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -60,14 +60,14 @@
   "homepage": "https://minahasajs.bintvn.com/guide/plugins/socket.io",
   "peerDependencies": {
     "engine.io": "6.6.13",
-    "minahasa": "^0.0.12 || 0.0.13",
+    "minahasa": "^0.0.12 || 0.0.13 || 0.0.14",
     "socket.io": "4.8.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/ws": "8.18.2",
     "engine.io": "6.6.13",
-    "minahasa": "^0.0.12",
+    "minahasa": "0.0.14",
     "prettier": "^3.10.2",
     "socket.io": "4.8.4",
     "typescript": "^7.0.2",

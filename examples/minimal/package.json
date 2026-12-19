@@ -12,9 +12,11 @@
   "author": "Bintan <hello@bintvn.com> (https://bintvn.com/)",
   "type": "module",
   "dependencies": {
-    "@minahasa.js/socket.io": "^0.0.0",
+    "@minahasa.js/cli": "0.0.0",
+    "@minahasa.js/socket.io": "0.0.2",
+    "@minahasa.js/virtual-host": "0.0.1",
     "engine.io": "^6.6.13",
-    "minahasa": "^0.0.12",
+    "minahasa": "0.0.14",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {

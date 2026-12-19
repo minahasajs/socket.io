@@ -1,4 +1,5 @@
-import { defineApp, VirtualHost } from 'minahasa';
+import { defineApp } from 'minahasa';
+import { VirtualHost } from '@minahasa.js/virtual-host';
 import { socketIO } from '@minahasa.js/socket.io';
 
 const localhost = new VirtualHost({
